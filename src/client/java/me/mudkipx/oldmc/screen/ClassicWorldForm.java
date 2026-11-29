@@ -179,6 +179,15 @@ public final class ClassicWorldForm {
         return create.active;
     }
 
+    public void clearTabTooltips() {
+        // The vanilla tabs reassign these tooltips when world creation settings change.
+        name.setTooltip(null);
+        mode.setTooltip(null);
+        difficulty.setTooltip(null);
+        commands.setTooltip(null);
+        type.setTooltip(null);
+    }
+
     public void position(int width, int height) {
         int center = width / 2, left = center - 155, right = center + 5;
         int footer = height - 28;

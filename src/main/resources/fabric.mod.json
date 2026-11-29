@@ -4,11 +4,9 @@
   "version": "${version}",
   "name": "OldMC",
   "description": "Restores the classic Minecraft experience.",
-  "authors": [
-    "smalldayDC_"
-  ],
+  "authors": ["smalldayDC_"],
   "contact": {
-    "homepage": "https://modrinth.com/project/oldmc",
+    "homepage": "https://modrinth.com/mod/oldmc",
     "issues": "https://github.com/ismudkipx/oldmc/issues",
     "sources": "https://github.com/ismudkipx/oldmc"
   },
