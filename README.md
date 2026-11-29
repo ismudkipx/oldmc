@@ -14,6 +14,9 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 - **Hide falling leaves** - Choose whether to hide all falling leaves, only those added in 1.21.5, only those from before 1.21.5, or none.
 - **Hide flower beds** - Choose whether to hide wildflowers, pink petals, both, or neither.
 - **Hide leaf litter** - Hides leaf litter placed in the world.
+- **Hide bushes** - Hides bushes and firefly bushes added in 1.21.5.
+- **Hide dry grass** - Hides short and tall dry grass added in 1.21.5.
+- **Hide cactus flowers** - Hides cactus flowers added in 1.21.5.
 - **Restore baby mob appearances (26.1+)** - Restores the look of baby mobs from before 26.1.
 - **Restore baby mob sounds (26.1+)** - Restores the sounds baby mobs made before 26.1.
 - **Restore biome mob appearances** - Gives warm and cold cows, pigs, and chickens their default temperate appearance.

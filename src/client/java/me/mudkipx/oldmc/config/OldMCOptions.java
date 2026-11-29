@@ -22,6 +22,7 @@ import java.util.function.Function;
 public enum OldMCOptions implements OptionCatalog.Setting {
     PERCENTAGE("percentage"), GRID("grid"), DIRT_BACKGROUND("dirtBackground"), DEBUG("debug"),
     CLASSIC_MAP_TEXTURES("classicMapTextures"), HIDE_LEAF_LITTER("hideLeafLitter"),
+    HIDE_BUSHES("hideBushes"), HIDE_DRY_GRASS("hideDryGrass"), HIDE_CACTUS_FLOWERS("hideCactusFlowers"),
     SODIUM_F3_RIGHT("sodiumF3Right"), SODIUM_F3_VERSION("sodiumF3Version"),
     IMMEDIATELY_FAST_F3_RIGHT("immediatelyFastF3Right"), IMMEDIATELY_FAST_F3_VERSION("immediatelyFastF3Version"),
     IRIS_F3_RIGHT("irisF3Right"), IRIS_F3_VERSION("irisF3Version"),
@@ -207,6 +208,14 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     }
 
     private static void migrateGroundCover(JsonObject data) {
+        String bushesAndGrass = "hideBushesAndDryGrass";
+        if (data.has(bushesAndGrass)) {
+            boolean hidden = readBoolean(data, bushesAndGrass, true);
+            if (!data.has(HIDE_BUSHES.key)) data.addProperty(HIDE_BUSHES.key, hidden);
+            if (!data.has(HIDE_DRY_GRASS.key)) data.addProperty(HIDE_DRY_GRASS.key, hidden);
+            data.remove(bushesAndGrass);
+            dirty = true;
+        }
         String oldKey = "hideWildflowersAndLeafLitter";
         if (!data.has(oldKey)) return;
         boolean hidden = readBoolean(data, oldKey, true);
@@ -274,6 +283,9 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         boolean versionBefore = VERSION.enabled();
         boolean mapsBefore = CLASSIC_MAP_TEXTURES.enabled();
         boolean litterBefore = HIDE_LEAF_LITTER.enabled();
+        boolean bushesBefore = HIDE_BUSHES.enabled();
+        boolean dryGrassBefore = HIDE_DRY_GRASS.enabled();
+        boolean cactusFlowersBefore = HIDE_CACTUS_FLOWERS.enabled();
         var flowersBefore = flowerBedMode;
         var formatBefore = versionFormat;
         edits.run();
@@ -283,7 +295,10 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         if (CLASSIC_MAP_TEXTURES.available() && mapsBefore != CLASSIC_MAP_TEXTURES.enabled()) {
             client.execute(client::reloadResourcePacks);
         }
-        if ((flowersBefore != flowerBedMode || litterBefore != HIDE_LEAF_LITTER.enabled()) && client.level != null) {
+        boolean groundCoverChanged = flowersBefore != flowerBedMode || litterBefore != HIDE_LEAF_LITTER.enabled()
+                || bushesBefore != HIDE_BUSHES.enabled() || dryGrassBefore != HIDE_DRY_GRASS.enabled()
+                || cactusFlowersBefore != HIDE_CACTUS_FLOWERS.enabled();
+        if (groundCoverChanged && client.level != null) {
             client.execute(() -> refreshTerrain(client));
         }
         if (debugBefore != DEBUG.enabled()) {
