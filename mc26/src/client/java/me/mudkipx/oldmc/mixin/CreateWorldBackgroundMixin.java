@@ -32,6 +32,7 @@ abstract class CreateWorldBackgroundMixin extends Screen {
     private void oldmc$drawClassicForm(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         var form = ((ClassicWorldView) this).oldmc$getWorldForm();
         if (form == null) return;
+        form.clearTabTooltips();
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         form.drawLabels(font, getTitle(), width, (line, x, y, color) -> graphics.text(font, line, x, y, color));
         ci.cancel();
