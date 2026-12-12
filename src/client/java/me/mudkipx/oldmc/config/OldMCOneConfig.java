@@ -45,8 +45,7 @@ public final class OldMCOneConfig implements ConfigEntrypoint {
         }
 
         private static void addToggle(Tree tree, String category, OldMCOptions toggle) {
-            String name = toggle.nameKey();
-            var property = option(toggle.key, name, name + ".tooltip", category, toggle::enabled, toggle::set,
+            var property = option(toggle.key, toggle.nameKey(), toggle.tooltipKey(), category, toggle::enabled, toggle::set,
                     toggle.defaultValue, Boolean.class);
             property.addMetadata("visualizer", Visualizer.SwitchVisualizer.class);
             tree.put(property);

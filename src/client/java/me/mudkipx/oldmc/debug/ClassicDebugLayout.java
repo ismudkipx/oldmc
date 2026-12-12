@@ -45,13 +45,21 @@ public final class ClassicDebugLayout {
     private void addGameInformation(List<String> out) {
         out.addAll(lines(GAME_VERSION));
         List<String> performance = lines(SIMPLE_PERFORMANCE_IMPACTORS);
-        List<String> fps = new ArrayList<>(lines(FPS));
-        if (!performance.isEmpty()) {
-            fps.add(performance.getFirst());
-        }
-        fps.addAll(lines(GPU_UTILIZATION));
+        List<String> fps = lines(FPS);
+        List<String> summary = new ArrayList<>();
         if (!fps.isEmpty()) {
-            out.add(String.join(" ", fps));
+            summary.add(fps.getFirst());
+        }
+        if (!performance.isEmpty()) {
+            summary.add(performance.getFirst());
+        }
+        summary.addAll(lines(GPU_UTILIZATION));
+        if (!summary.isEmpty()) {
+            out.add(String.join(" ", summary));
+        }
+        // Keep extra FPS lines, such as Sodium's percentiles, below the summary.
+        if (fps.size() > 1) {
+            out.addAll(fps.subList(1, fps.size()));
         }
         append(out, TPS, CHUNK_RENDER_STATS, ENTITY_RENDER_STATS, PARTICLE_RENDER_STATS, CHUNK_SOURCE_STATS);
 

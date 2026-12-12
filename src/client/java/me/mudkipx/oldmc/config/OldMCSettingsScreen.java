@@ -76,7 +76,7 @@ public final class OldMCSettingsScreen extends OptionsSubScreen {
     private void addToggle(OldMCOptionList.Section section, OldMCOptions option) {
         var control = controls.computeIfAbsent(option, key -> {
             var instance = OptionInstance.createBoolean(key.nameKey(),
-                    OptionInstance.cachedConstantTooltip(Component.translatable(key.nameKey() + ".tooltip")), key.defaultValue);
+                    OptionInstance.cachedConstantTooltip(Component.translatable(key.tooltipKey())), key.defaultValue);
             instance.set(key.enabled());
             return instance;
         });

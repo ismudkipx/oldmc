@@ -1,6 +1,5 @@
 package me.mudkipx.oldmc.sound;
 
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
@@ -25,7 +24,7 @@ public final class ClassicBiomeSounds {
         // Feeding a pig was silent before 26.1, including for the classic variant.
         for (String pig : new String[]{"pig", "pig_big", "pig_mini"}) {
             sounds.put(Identifier.withDefaultNamespace("entity." + pig + ".eat"),
-                    SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION);
+                    Identifier.withDefaultNamespace("intentionally_empty"));
         }
         return Map.copyOf(sounds);
     }

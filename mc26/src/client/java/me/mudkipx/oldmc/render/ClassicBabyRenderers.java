@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 public final class ClassicBabyRenderers {
     private static final Set<String> TYPES = Set.of("armadillo", "axolotl", "bee", "camel", "camel_husk",
@@ -36,12 +37,12 @@ public final class ClassicBabyRenderers {
         }
     }
 
-    public static void reload(EntityRendererProvider.Context context, Map<EntityType<?>, EntityRendererProvider<?>> providers,
+    public static void reload(EntityRendererProvider.Context context, Function<EntityType<?>, EntityRendererProvider<?>> providers,
                               Map<EntityType<?>, EntityRenderer<?, ?>> originals) {
         var entries = new IdentityHashMap<EntityRenderer<?, ?>, Entry>();
         originals.forEach((type, original) -> {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-            var provider = providers.get(type);
+            var provider = providers.apply(type);
             if (id != null && id.getNamespace().equals("minecraft") && TYPES.contains(id.getPath())
                     && provider != null && original.getClass().getPackageName().equals("net.minecraft.client.renderer.entity")) {
                 entries.put(original, new Entry(provider, context));

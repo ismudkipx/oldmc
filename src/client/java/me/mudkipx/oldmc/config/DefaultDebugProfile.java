@@ -1,6 +1,6 @@
 package me.mudkipx.oldmc.config;
 
-import me.mudkipx.oldmc.debug.DebugItem;
+import me.mudkipx.oldmc.debug.DebugEntryLookup;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
@@ -15,10 +15,9 @@ public final class DefaultDebugProfile {
 
         var defaults = new HashMap<Object, DebugScreenEntryStatus>(vanilla);
         var overlayOnly = vanilla.get(DebugScreenEntries.GAME_VERSION);
-        for (var id : DebugScreenEntries.allEntries().keySet()) {
-            var item = DebugItem.find(id.getNamespace(), id.getPath());
-            if (item != null && item.classicDefault) defaults.putIfAbsent(id, overlayOnly);
-        }
+        DebugEntryLookup.forEach((id, item) -> {
+            if (item.classicDefault) defaults.putIfAbsent(id, overlayOnly);
+        });
         return defaults;
     }
 
@@ -35,10 +34,7 @@ public final class DefaultDebugProfile {
     public static boolean matches(DebugScreenEntryList entries) {
         // Compare what pressing Default actually loads, including entries added during a mod's rebuild hook.
         var defaults = new DefaultProfileEntries();
-        for (var id : DebugScreenEntries.allEntries().keySet()) {
-            if (entries.getStatus(id) != defaults.getStatus(id)) return false;
-        }
-        return true;
+        return DebugEntryLookup.matches(entries, defaults);
     }
 
     private DefaultDebugProfile() {}

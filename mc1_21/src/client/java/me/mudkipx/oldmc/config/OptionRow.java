@@ -29,7 +29,7 @@ final class OptionRow extends OldMCOptionList.Row {
         return new Heading(font, name);
     }
 
-    private static final class Heading extends OldMCOptionList.HeadingRow {
+    private static final class Heading extends HeadingRow {
         Heading(Font font, Component name) {
             super(font, name);
         }

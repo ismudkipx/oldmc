@@ -20,6 +20,6 @@ abstract class BabyRendererRegistryMixin {
     @Inject(method = "createEntityRenderers", at = @At("RETURN"))
     private static void oldmc$refreshBabyModels(EntityRendererProvider.Context context,
             CallbackInfoReturnable<Map<EntityType<?>, EntityRenderer<?, ?>>> cir) {
-        ClassicBabyRenderers.reload(context, PROVIDERS, cir.getReturnValue());
+        ClassicBabyRenderers.reload(context, PROVIDERS::get, cir.getReturnValue());
     }
 }

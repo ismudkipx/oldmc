@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 rootProject.name = 'OldMC'
-include 'mc1_21', 'mc26'
+include 'mc1_21', 'mc26', 'mc26_4'

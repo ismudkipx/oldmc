@@ -1,5 +1,6 @@
 package me.mudkipx.oldmc.screen;
 
+import me.mudkipx.oldmc.config.ClientCompat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -157,8 +158,13 @@ public final class ClassicWorldForm {
 
     public EditBox show(boolean advanced) {
         more = advanced;
-        name.visible = mode.visible = difficulty.visible = rules.visible = !more;
-        type.visible = seed.visible = experiments.visible = more;
+        ClientCompat.setVisible(name, !more);
+        ClientCompat.setVisible(mode, !more);
+        ClientCompat.setVisible(difficulty, !more);
+        ClientCompat.setVisible(rules, !more);
+        ClientCompat.setVisible(type, more);
+        ClientCompat.setVisible(seed, more);
+        ClientCompat.setVisible(experiments, more);
         page.setMessage(more ? CommonComponents.GUI_DONE : Component.translatable("oldmc.createWorld.moreOptions"));
         refresh();
         return more ? seed : name;
@@ -166,9 +172,11 @@ public final class ClassicWorldForm {
 
     public void refresh() {
         boolean debug = state.isDebug();
-        commands.visible = packs.visible = !more && !debug;
-        structures.visible = chest.visible = more && !debug;
-        customize.visible = more && !debug && state.getPresetEditor() != null;
+        ClientCompat.setVisible(commands, !more && !debug);
+        ClientCompat.setVisible(packs, !more && !debug);
+        ClientCompat.setVisible(structures, more && !debug);
+        ClientCompat.setVisible(chest, more && !debug);
+        ClientCompat.setVisible(customize, more && !debug && state.getPresetEditor() != null);
         structures.setValue(state.isGenerateStructures());
         chest.setValue(state.isBonusChest());
         chest.active = !state.isHardcore();
@@ -230,7 +238,7 @@ public final class ClassicWorldForm {
         text.draw(Component.translatable(more ? "selectWorld.enterSeed" : "selectWorld.enterName"), center - 100, 47 + lift, gray);
         if (more) {
             text.draw(Component.translatable("selectWorld.seedInfo"), center - 100, 85 + lift, gray);
-            if (structures.visible) text.draw(Component.translatable("selectWorld.mapFeatures.info"), center - 150, 122 + lift, gray);
+            if (ClientCompat.isVisible(structures)) text.draw(Component.translatable("selectWorld.mapFeatures.info"), center - 150, 122 + lift, gray);
             if (state.getWorldType().isAmplified()) {
                 int y = 122 + lift;
                 for (var line : font.split(Component.translatable("generator.minecraft.amplified.info"), 150)) {
@@ -245,7 +253,7 @@ public final class ClassicWorldForm {
             String prefix = "oldmc.createWorld." + modeKey;
             text.draw(Component.translatable(prefix + ".line1"), center - 150, 122 + lift, gray);
             text.draw(Component.translatable(prefix + ".line2"), center - 150, 134 + lift, gray);
-            if (commands.visible) text.draw(Component.translatable("selectWorld.allowCommands.info"), center - 150, 172 + lift, gray);
+            if (ClientCompat.isVisible(commands)) text.draw(Component.translatable("selectWorld.allowCommands.info"), center - 150, 172 + lift, gray);
         }
     }
 }

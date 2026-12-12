@@ -40,10 +40,9 @@ public final class OldMCSodiumConfig implements ConfigEntryPoint {
     }
 
     private void addToggle(ConfigBuilder builder, OptionPageBuilder page, OldMCOptions option) {
-        String key = option.nameKey();
         page.addOption(builder.createBooleanOption(SodiumResources.id(option.name().toLowerCase(Locale.ROOT)))
-                .setName(Component.translatable(key))
-                .setTooltip(Component.translatable(key + ".tooltip"))
+                .setName(Component.translatable(option.nameKey()))
+                .setTooltip(Component.translatable(option.tooltipKey()))
                 .setDefaultValue(option.defaultValue)
                 .setBinding(value -> edits.add(() -> option.set(value)), option::enabled)
                 .setStorageHandler(storage));

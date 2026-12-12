@@ -9,9 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.gui.SodiumDebugEntry", remap = false)
 abstract class SodiumDebugVersionMixin {
-    @ModifyExpressionValue(method = "display", at = @At(value = "INVOKE",
+    // Sodium 0.9.4 on 26.4 builds the version fact inside a lambda in display.
+    @ModifyExpressionValue(method = {"display", "lambda$display$0"}, at = @At(value = "INVOKE",
             target = "Lnet/caffeinemc/mods/sodium/client/SodiumClientMod;getVersion()Ljava/lang/String;"), require = 0)
-    private String oldmc$displayGameVersion(String sodiumVersion) {
+    private static String oldmc$displayGameVersion(String sodiumVersion) {
         return VersionLabels.sodiumDebugVersion(sodiumVersion);
     }
 }

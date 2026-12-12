@@ -21,7 +21,8 @@ public final class ClassicPauseMenu {
         boolean text = OldMCOptions.PAUSE_MENU_TEXT.enabled();
         var placement = OldMCOptions.friendPlacement();
         if (!text && placement != FriendButtonPlacement.HIDDEN
-                && !OldMCOptions.REMOVE_FEEDBACK.enabled() && !OldMCOptions.REMOVE_PLAYER_REPORTING.enabled()) {
+                && !OldMCOptions.REMOVE_FEEDBACK.enabled() && !OldMCOptions.REMOVE_PLAYER_REPORTING.enabled()
+                && !OldMCOptions.REMOVE_OTHER_PLAYERS.enabled()) {
             return shortcuts;
         }
 
@@ -65,6 +66,7 @@ public final class ClassicPauseMenu {
         return switch (buttonKey(item)) {
             case "menu.reportBugs", "menu.sendFeedback" -> OldMCOptions.REMOVE_FEEDBACK.enabled();
             case "menu.playerReporting" -> OldMCOptions.REMOVE_PLAYER_REPORTING.enabled();
+            case "menu.other_players" -> OldMCOptions.REMOVE_OTHER_PLAYERS.enabled();
             default -> false;
         };
     }

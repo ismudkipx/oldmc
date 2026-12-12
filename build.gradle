@@ -6,9 +6,10 @@ plugins {
 
 subprojects {
     def remapped = project.name == 'mc1_21'
-    def minecraftVersion = remapped ? '1.21.9' : '26.1'
-    def minecraftRange = remapped ? '>=1.21.9 <=1.21.11' : '>=26.1 <=26.3'
-    def versionLabel = remapped ? '1.21.9-1.21.11' : '26.1-26.3'
+    def is26_4 = project.name == 'mc26_4'
+    def minecraftVersion = remapped ? '1.21.9' : is26_4 ? '26.4' : '26.1'
+    def minecraftRange = remapped ? '>=1.21.9 <=1.21.11' : is26_4 ? '26.4' : '>=26.1 <=26.3'
+    def versionLabel = remapped ? '1.21.9-1.21.11' : is26_4 ? '26.4' : '26.1-26.3'
     def javaRelease = remapped ? 21 : 25
 
     apply plugin: (remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom')
@@ -31,6 +32,16 @@ subprojects {
         main.resources.srcDir(rootProject.file('src/main/resources'))
         client.java.srcDir(rootProject.file('src/client/java'))
         client.resources.srcDir(rootProject.file('src/client/resources'))
+        if (is26_4) {
+            client.java.srcDir(rootProject.file('mc26/src/client/java'))
+            client.resources.srcDir(rootProject.file('mc26/src/client/resources'))
+        } else {
+            client.java.srcDir(rootProject.file('src/legacy/java'))
+            if (!remapped) {
+                client.java.srcDir('src/legacy/java')
+                client.resources.srcDir('src/legacy/resources')
+            }
+        }
     }
 
     repositories {
@@ -92,8 +103,8 @@ subprojects {
 }
 
 tasks.named('assemble') {
-    dependsOn ':mc1_21:assemble', ':mc26:assemble'
+    dependsOn ':mc1_21:assemble', ':mc26:assemble', ':mc26_4:assemble'
 }
 tasks.named('check') {
-    dependsOn ':mc1_21:check', ':mc26:check'
+    dependsOn ':mc1_21:check', ':mc26:check', ':mc26_4:check'
 }

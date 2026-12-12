@@ -28,7 +28,8 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 - **Pause menu Friends button position** - Choose where the Friends button appears on the pause menu, or hide it.
 - **Title screen Friends button position** - Choose where the Friends button appears on the title screen, or hide it. Requires “Classic title screen button layout”.
 - **Remove “Report Bugs” and “Give Feedback”** - Removes both buttons from the pause menu.
-- **Remove “Player Reporting”** - Removes the “Player Reporting” button from the pause menu.
+- **Remove “Other Players” (26.4+)** - Removes the “Other Players” button from the pause menu. Disabled by default.
+- **Remove “Player Reporting”** - Removes the “Report” button in “Other Players” on Minecraft 26.4 and the “Player Reporting” button from the pause menu on earlier versions. Enabled by default.
 - **Classic version numbers** - Displays the game version number in the format you choose under “Version number format” below.
 - **Version number format** - Choose between “Major update format”, “Year-based update format”, and “1.21.x format”. See the examples below.
 
@@ -39,6 +40,7 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 | 26.1.2 | 1.22.2 | 1.26.2 | 1.21.14 |
 | 26.2 | 1.23 | 1.26.3 | 1.21.15 |
 | 26.3 | 1.24 | 1.26.4 | 1.21.16 |
+| 26.4 | 1.25 | 1.26.5 | 1.21.17 |
 
 ## Requirements
 - [Fabric Loader](https://github.com/FabricMC/fabric-loader) `>=0.17.3`
@@ -53,4 +55,4 @@ cd oldmc
 ./gradlew build
 ```
 
-The build produces two files in the `build/libs` folder, one for Minecraft 1.21.9–1.21.11 and one for Minecraft 26.1–26.3.
+The build produces three files in the `build/libs` folder for Minecraft 1.21.9–1.21.11, 26.1–26.3, and 26.4.

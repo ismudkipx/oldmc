@@ -22,7 +22,7 @@ public final class OldMCModMenu implements ModMenuApi {
         // reserving a cell in the row helper. Only ICON reads the marker's Y.
         Button anchor = Button.builder(Component.translatable("menu.sendFeedback"), button -> {})
                 .size(0, 0).build();
-        anchor.visible = false;
+        ClientCompat.setVisible(anchor, false);
         anchor.active = false;
         row.getGrid().addChild(anchor, 0, 0);
         return style == ModMenuConfig.GameMenuButtonStyle.ICON ? anchor : null;

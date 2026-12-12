@@ -28,6 +28,7 @@ public final class VersionLabels {
             case "26.1.2" -> 2;
             case "26.2" -> 3;
             case "26.3" -> 4;
+            case "26.4" -> 5;
             default -> -1;
         };
         if (update < 0) return version;

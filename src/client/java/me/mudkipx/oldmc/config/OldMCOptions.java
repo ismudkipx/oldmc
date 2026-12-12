@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.SemanticVersion;
+import net.fabricmc.loader.api.Version;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +31,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     CLASSIC_BIOME_MOBS("classicBiomeMobs"), CLASSIC_BIOME_SOUNDS("classicBiomeSounds"),
     CLASSIC_BAT("classicBat"), CLASSIC_CREATE_WORLD("classicCreateWorld"),
     TITLE_SIDE_BUTTONS("titleSideButtons"), PAUSE_MENU_TEXT("pauseMenuText"), REMOVE_FEEDBACK("removeFeedback"),
-    REMOVE_PLAYER_REPORTING("removePlayerReporting"), VERSION("version");
+    REMOVE_OTHER_PLAYERS("removeOtherPlayers", false), REMOVE_PLAYER_REPORTING("removePlayerReporting"), VERSION("version");
 
     private static final Logger LOGGER = LoggerFactory.getLogger("OldMC");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
@@ -43,29 +44,38 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     private static final boolean HAS_SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
     private static final boolean HAS_IMMEDIATELY_FAST = FabricLoader.getInstance().isModLoaded("immediatelyfast");
     private static final boolean HAS_IRIS = FabricLoader.getInstance().isModLoaded("iris");
-    static final String GAME_VERSION;
     private static final boolean HAS_YEAR_VERSION;
     public static final boolean IS_26_2_OR_LATER;
+    static final boolean IS_26_3_OR_LATER;
+    private static final boolean IS_26_4_OR_LATER;
     static {
         var version = FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion();
-        GAME_VERSION = version.getFriendlyString();
-        HAS_YEAR_VERSION = GAME_VERSION.startsWith("26.");
-        IS_26_2_OR_LATER = version instanceof SemanticVersion && isAtLeast26_2((SemanticVersion) version);
+        HAS_YEAR_VERSION = version.getFriendlyString().startsWith("26.");
+        IS_26_2_OR_LATER = isAtLeast26(version, 2);
+        IS_26_3_OR_LATER = isAtLeast26(version, 3);
+        IS_26_4_OR_LATER = isAtLeast26(version, 4);
     }
 
-    private static boolean isAtLeast26_2(SemanticVersion version) {
-        int major = version.getVersionComponent(0);
-        return major > 26 || major == 26 && version.getVersionComponent(1) >= 2;
+    private static boolean isAtLeast26(Version version, int minor) {
+        if (!(version instanceof SemanticVersion semantic)) return false;
+        int major = semantic.getVersionComponent(0);
+        return major > 26 || major == 26 && semantic.getVersionComponent(1) >= minor;
     }
 
     private static FriendButtonPlacement friendPlacement = FriendButtonPlacement.DEFAULT;
     private static TitleFriendPlacement titleFriendPlacement = TitleFriendPlacement.DEFAULT;
     public final String key;
-    public final boolean defaultValue = true;
-    private boolean enabled = defaultValue;
+    public final boolean defaultValue;
+    private boolean enabled;
 
     OldMCOptions(String key) {
+        this(key, true);
+    }
+
+    OldMCOptions(String key, boolean defaultValue) {
         this.key = key;
+        this.defaultValue = defaultValue;
+        this.enabled = defaultValue;
     }
 
     public static FriendButtonPlacement friendPlacement() {
@@ -127,10 +137,18 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         return "oldmc.option." + key;
     }
 
+    String tooltipKey() {
+        if (this == REMOVE_PLAYER_REPORTING && IS_26_4_OR_LATER) {
+            return "oldmc.option.removePlayerReporting.otherPlayers.tooltip";
+        }
+        return nameKey() + ".tooltip";
+    }
+
     @Override
     public boolean available() {
         return switch (this) {
-            case CLASSIC_MAP_TEXTURES -> GAME_VERSION.equals("26.3");
+            case CLASSIC_MAP_TEXTURES -> IS_26_3_OR_LATER;
+            case REMOVE_OTHER_PLAYERS -> IS_26_4_OR_LATER;
             case SODIUM_F3_RIGHT -> HAS_SODIUM;
             case VERSION, CLASSIC_BABY_MOBS, CLASSIC_BABY_SOUNDS -> HAS_YEAR_VERSION;
             case SODIUM_F3_VERSION -> HAS_SODIUM && HAS_YEAR_VERSION;
@@ -299,27 +317,12 @@ public enum OldMCOptions implements OptionCatalog.Setting {
                 || bushesBefore != HIDE_BUSHES.enabled() || dryGrassBefore != HIDE_DRY_GRASS.enabled()
                 || cactusFlowersBefore != HIDE_CACTUS_FLOWERS.enabled();
         if (groundCoverChanged && client.level != null) {
-            client.execute(() -> refreshTerrain(client));
+            client.execute(() -> ClientCompat.refreshTerrain(client));
         }
         if (debugBefore != DEBUG.enabled()) {
             ((LayoutDebugProfile) client.debugEntries).oldmc$onLayoutChanged();
         }
         if (versionBefore != VERSION.enabled() || (formatBefore != versionFormat && versionBefore)) client.updateTitle();
-    }
-
-    private static void refreshTerrain(Minecraft client) {
-        if (client.level == null) return;
-        if (!IS_26_2_OR_LATER) {
-            client.levelRenderer.allChanged();
-            return;
-        }
-        // 26.2 moved the vanilla chunk reload to LevelExtractor. The 26.x JAR also runs on 26.1.
-        try {
-            var extractor = Minecraft.class.getField("levelExtractor").get(client);
-            extractor.getClass().getMethod("allChanged").invoke(extractor);
-        } catch (ReflectiveOperationException e) {
-            LOGGER.warn("[OldMC] Could not refresh the terrain after changing ground cover visibility.", e);
-        }
     }
 
     static synchronized void saveIfDirty() {

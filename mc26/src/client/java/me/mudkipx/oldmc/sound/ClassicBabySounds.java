@@ -1,6 +1,5 @@
 package me.mudkipx.oldmc.sound;
 
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
@@ -23,7 +22,7 @@ public final class ClassicBabySounds {
         add(sounds, "pig", "ambient", "death", "hurt", "step");
         add(sounds, "wolf", "ambient", "death", "growl", "hurt", "pant", "step", "whine");
         // Feeding a pig did not play a sound in 1.21.11.
-        sounds.put(Identifier.withDefaultNamespace("entity.baby_pig.eat"), SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION);
+        sounds.put(Identifier.withDefaultNamespace("entity.baby_pig.eat"), Identifier.withDefaultNamespace("intentionally_empty"));
         return Map.copyOf(sounds);
     }
 
