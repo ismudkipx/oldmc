@@ -12,6 +12,7 @@ import me.mudkipx.oldmc.debug.DebugEntryLookup;
 import me.mudkipx.oldmc.debug.DebugItem;
 import me.mudkipx.oldmc.debug.F3CompatibilityWarning;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
+import net.minecraft.client.gui.components.debug.DebugColumn;
 import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugGroupContents;
 import net.minecraft.client.gui.components.debug.DebugGroups;
@@ -30,6 +31,12 @@ import java.util.Map;
 
 @Mixin(DebugScreenOverlay.class)
 abstract class DebugScreenOverlayMixin {
+    // Keep Sodium's preferred column when vanilla places the group. The first line supplies the title.
+    @Unique private static final DebugGroup OLDMC_SODIUM_GROUP = DebugGroup.Builder.titleless()
+            .withPreferredColumn(DebugColumn.Side.RIGHT).build();
+    @Unique private static final DebugGroup OLDMC_IRIS_GROUP = DebugGroup.Builder.titleless().build();
+    @Unique private static final DebugGroup OLDMC_IMMEDIATELY_FAST_GROUP = DebugGroup.Builder.titleless().build();
+
     @Inject(method = "<init>", at = @At("RETURN"))
     private void oldmc$checkF3Compatibility(CallbackInfo ci) {
         F3CompatibilityWarning.check(getClass(), DebugScreenOverlay.class);
@@ -44,16 +51,33 @@ abstract class DebugScreenOverlayMixin {
     private void oldmc$collectEntry(DebugScreenEntry entry, DebugScreenDisplayer displayer, Level level,
             LevelChunk clientChunk, LevelChunk serverChunk, Operation<Void> original,
             @Share("layout") LocalRef<ClassicDebugLayout> frame,
+            @Share("sodium") LocalRef<DebugEntryLines> sodium,
+            @Local Map<DebugGroup, DebugGroupContents> groups,
             @Local(ordinal = 0) DebugGroupContents left, @Local(ordinal = 1) DebugGroupContents right) {
         DebugItem item = OldMCOptions.DEBUG.enabled() ? DebugEntryLookup.get(entry) : null;
-        if (item != null
-                && (item != DebugItem.SODIUM_RENDERER || OldMCOptions.SODIUM_F3_RIGHT.enabled())
-                && (item != DebugItem.IMMEDIATELY_FAST || OldMCOptions.IMMEDIATELY_FAST_F3_RIGHT.enabled())
-                && ((item != DebugItem.IRIS_INFO && item != DebugItem.IRIS_DEBUG) || OldMCOptions.IRIS_F3_RIGHT.enabled())) {
+        if (item != null) {
             if (frame.get() == null) {
                 frame.set(new ClassicDebugLayout());
             }
-            var lines = frame.get().collect(item);
+            if (item == DebugItem.SODIUM_RENDERER) {
+                // Sodium uses displayer identity to avoid repeating its full and reduced entries.
+                if (sodium.get() == null) {
+                    var target = OldMCOptions.SODIUM_F3_RIGHT.enabled() ? frame.get().collect(item)
+                            : groups.computeIfAbsent(OLDMC_SODIUM_GROUP, DebugGroupContents::new).lines();
+                    sodium.set(new DebugEntryLines(item, target, displayer));
+                }
+                original.call(entry, sodium.get(), level, clientChunk, serverChunk);
+                return;
+            }
+            // Restore classic labels even when vanilla chooses the column.
+            List<String> lines;
+            if ((item == DebugItem.IRIS_INFO || item == DebugItem.IRIS_DEBUG) && !OldMCOptions.IRIS_F3_RIGHT.enabled()) {
+                lines = groups.computeIfAbsent(OLDMC_IRIS_GROUP, DebugGroupContents::new).lines();
+            } else if (item == DebugItem.IMMEDIATELY_FAST && !OldMCOptions.IMMEDIATELY_FAST_F3_RIGHT.enabled()) {
+                lines = groups.computeIfAbsent(OLDMC_IMMEDIATELY_FAST_GROUP, DebugGroupContents::new).lines();
+            } else {
+                lines = frame.get().collect(item);
+            }
             if (item == DebugItem.FPS) {
                 // Sodium attaches its percentile writer to vanilla's displayer. Collect the output afterwards.
                 // Vanilla writes FPS to the shorter column (left on ties).

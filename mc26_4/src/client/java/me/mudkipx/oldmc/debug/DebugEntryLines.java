@@ -1,5 +1,7 @@
 package me.mudkipx.oldmc.debug;
 
+import me.mudkipx.oldmc.version.VersionLabels;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.debug.DebugCustomRenderer;
 import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.client.gui.components.debug.DebugGroup;
@@ -17,11 +19,19 @@ public record DebugEntryLines(DebugItem item, List<String> lines, DebugScreenDis
 
     @Override
     public void addToGroup(DebugGroup group, String line) {
+        if ((item == DebugItem.IRIS_INFO || item == DebugItem.IRIS_DEBUG) && !line.startsWith("[Iris] ")) {
+            line = "[Iris] " + line;
+        }
         lines.add(line);
     }
 
     @Override
     public void addToGroup(DebugGroup group, Collection<String> groupLines) {
+        // ImmediatelyFast moved its version from the first line to the group title in 26.4.
+        if (item == DebugItem.IMMEDIATELY_FAST && lines.isEmpty()) {
+            String title = group.title().getString();
+            if (title.startsWith("ImmediatelyFast ")) lines.add(VersionLabels.immediatelyFastDebugVersion(title));
+        }
         lines.addAll(groupLines);
     }
 
@@ -32,6 +42,8 @@ public record DebugEntryLines(DebugItem item, List<String> lines, DebugScreenDis
         String value = fact.result().getString();
         // 26.4 emits individual facts where older versions used a single line.
         switch (item) {
+            case SODIUM_RENDERER -> lines.add(name.equals("Version") ? sodiumTitle(value) : name + ": " + value);
+            case IRIS_INFO, IRIS_DEBUG -> addIrisFact(name, value);
             case PLAYER_SECTION_POSITION -> lines.add("Section-relative: " + value);
             case DAY_COUNT -> lines.add("Day #" + value);
             case PLAYER_POSITION -> {
@@ -61,6 +73,42 @@ public record DebugEntryLines(DebugItem item, List<String> lines, DebugScreenDis
             }
             default -> lines.add(name + ": " + value);
         }
+    }
+
+    private void addIrisFact(String name, String value) {
+        // Sodium supplies Iris's shadow statistics separately, with the cull type last.
+        if (!lines.isEmpty() && lines.getLast().startsWith("[Iris] Shadows: C: ")) {
+            String shadows = lines.getLast();
+            String updated = switch (name) {
+                case "Culling" -> shadows + " Culling: " + value;
+                case "View Distance" -> shadows + " D: " + value;
+                case "Cull Type" -> {
+                    int distance = shadows.indexOf(" D: ");
+                    int end = distance < 0 ? shadows.length() : distance;
+                    yield shadows.substring(0, end) + " (" + value + ")" + shadows.substring(end);
+                }
+                default -> null;
+            };
+            if (updated != null) {
+                lines.set(lines.size() - 1, updated);
+                return;
+            }
+        }
+        lines.add("[Iris] " + switch (name) {
+            case "Version" -> "Version: " + VersionLabels.irisDebugVersion(value);
+            case "Shader Pack" -> "Shaderpack: " + value;
+            case "Color Space" -> "Color space: " + value;
+            case "Chunk Sections" -> "Shadows: C: " + value.replace(" / ", "/");
+            case "Rendered Entities" -> "E: " + value;
+            case "Rendered Block Entities" -> "BE: " + value;
+            default -> name + ": " + value;
+        });
+    }
+
+    private static String sodiumTitle(String value) {
+        // Keep Sodium's version color in front of the entire title.
+        int start = value.length() >= 2 && value.charAt(0) == ChatFormatting.PREFIX_CODE ? 2 : 0;
+        return value.substring(0, start) + "Sodium Renderer (" + value.substring(start) + ")";
     }
 
     private void appendStat(String stat) {

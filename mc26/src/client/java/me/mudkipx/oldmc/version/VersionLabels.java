@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 public final class VersionLabels {
     private static final Pattern YEAR_26_RELEASE = Pattern.compile("26\\.([1-9][0-9]{0,8})(\\.[1-9][0-9]*)?");
     private static final Pattern MOD_GAME_VERSION = Pattern.compile("\\+mc(26\\.[0-9]+(?:\\.[0-9]+)?)(?:-build\\.[0-9]+|-local)?$");
+    private static final Pattern PATCH_26_4 = Pattern.compile("26\\.4\\.([1-9][0-9]{0,9})");
     private static final String IRIS_DEV_LABEL = " (Development Environment)";
     public static final String NAME = "Lnet/minecraft/WorldVersion;name()Ljava/lang/String;";
 
@@ -22,14 +23,17 @@ public final class VersionLabels {
             return "1." + major + (patch == null ? "" : patch);
         }
         // Each released update, including a hotfix, advances the displayed patch by one.
-        int update = switch (version) {
+        long update = switch (version) {
             case "26.1" -> 0;
             case "26.1.1" -> 1;
             case "26.1.2" -> 2;
             case "26.2" -> 3;
             case "26.3" -> 4;
             case "26.4" -> 5;
-            default -> -1;
+            default -> {
+                var patch = PATCH_26_4.matcher(version);
+                yield patch.matches() ? 5 + Long.parseLong(patch.group(1)) : -1;
+            }
         };
         if (update < 0) return version;
         if (format == VersionFormat.PATCH_1_21) return "1.21." + (12 + update);
