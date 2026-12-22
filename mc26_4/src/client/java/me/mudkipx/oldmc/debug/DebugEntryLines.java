@@ -1,5 +1,7 @@
 package me.mudkipx.oldmc.debug;
 
+import me.mudkipx.oldmc.config.DebugLayout;
+import me.mudkipx.oldmc.config.OldMCOptions;
 import me.mudkipx.oldmc.version.VersionLabels;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.debug.DebugCustomRenderer;
@@ -9,6 +11,7 @@ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 public record DebugEntryLines(DebugItem item, List<String> lines, DebugScreenDisplayer vanilla) implements DebugScreenDisplayer {
@@ -40,6 +43,7 @@ public record DebugEntryLines(DebugItem item, List<String> lines, DebugScreenDis
         var fact = new DebugFact();
         builder.accept(fact);
         String value = fact.result().getString();
+        if (OldMCOptions.debugLayout() == DebugLayout.MC_26_3 && addGroupedFact(name, value)) return;
         // 26.4 emits individual facts where older versions used a single line.
         switch (item) {
             case SODIUM_RENDERER -> lines.add(name.equals("Version") ? sodiumTitle(value) : name + ": " + value);
@@ -73,6 +77,61 @@ public record DebugEntryLines(DebugItem item, List<String> lines, DebugScreenDis
             }
             default -> lines.add(name + ": " + value);
         }
+    }
+
+    // Reassemble the 26.3 lines before splitting them between columns.
+    private boolean addGroupedFact(String name, String value) {
+        switch (item) {
+            case SIMPLE_PERFORMANCE_IMPACTORS -> {
+                switch (name) {
+                    case "OIT" -> lines.add(value.equals("On") ? "improved-transparency " : "");
+                    case "Clouds" -> {
+                        if (!value.equals("Off")) appendToLast(value.toLowerCase(Locale.ROOT) + "-clouds ");
+                    }
+                    case "Biome Blend" -> appendToLast("B: " + value);
+                    case "Multi-draw" -> lines.add("Terrain Rendering: " + (value.equals("On") ? "multidrawindirect" : "naive"));
+                    default -> { return false; }
+                }
+            }
+            case TPS -> {
+                if (name.equals("Server")) {
+                    int end = value.startsWith("Integrated @ ") ? "Integrated".length() : value.lastIndexOf('"') + 1;
+                    if (end == 0) return false;
+                    lines.add(value.substring(0, end) + " server" + value.substring(end));
+                } else if (name.equals("Packets")) {
+                    appendToLast(", " + value);
+                } else return false;
+            }
+            case PLAYER_POSITION -> {
+                if (name.equals("Dimension")) lines.add(value + " FC: 0");
+                else if (name.equals("Forced Chunks") && !lines.isEmpty() && lines.getLast().endsWith(" FC: 0")) {
+                    String dimension = lines.removeLast();
+                    lines.add(dimension.substring(0, dimension.length() - 1) + value);
+                } else return false;
+            }
+            case DETAILED_MEMORY -> lines.add("Memory (" + name.toLowerCase(Locale.ROOT) + "): " + value);
+            case LIGHT_LEVELS -> lines.add((name.equals("Server") ? "Server" : "Client") + " Light: " + value);
+            case BIOME -> lines.add((name.equals("Client Biome") ? "Biome" : name) + ": " + value);
+            case LOOKING_AT_ENTITY -> {
+                if (!name.equals("Coordinates")) return false;
+                lines.add("§nTargeted Entity");
+            }
+            case GPU_UTILIZATION -> lines.add("GPU: " + value);
+            case POST_EFFECTS -> lines.add("Post: " + value);
+            case PARTICLE_RENDER_STATS -> lines.add("P: " + value);
+            case SOUND_CACHE -> lines.add("Sound cache: " + value);
+            case ENTITY_RENDER_STATS -> {
+                if (name.equals("Entities")) lines.add("E: " + value.replace(" / ", "/"));
+                else if (name.equals("Simulation Distance")) appendToLast(", SD: " + value);
+                else return false;
+            }
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    private void appendToLast(String suffix) {
+        lines.add(lines.isEmpty() ? suffix : lines.removeLast() + suffix);
     }
 
     private void addIrisFact(String name, String value) {

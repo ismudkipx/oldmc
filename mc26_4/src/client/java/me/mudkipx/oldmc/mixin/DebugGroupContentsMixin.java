@@ -1,5 +1,6 @@
 package me.mudkipx.oldmc.mixin;
 
+import me.mudkipx.oldmc.config.DebugLayout;
 import me.mudkipx.oldmc.config.OldMCOptions;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +19,7 @@ abstract class DebugGroupContentsMixin {
     private void oldmc$drawLines(GuiGraphicsExtractor graphics, int top, Font font, DebugColumn.Side side,
                                  int screenWidth, CallbackInfoReturnable<Rect2i> cir) {
         var group = (DebugGroupContents) (Object) this;
-        if (group.group() != DebugGroups.PRIORITY || !OldMCOptions.DEBUG.enabled()
+        if (group.group() != DebugGroups.PRIORITY || OldMCOptions.debugLayout() == DebugLayout.OFF
                 || !group.facts().isEmpty() || !group.customRenderers().isEmpty()) return;
         boolean left = side == DebugColumn.Side.LEFT;
         int y = top;

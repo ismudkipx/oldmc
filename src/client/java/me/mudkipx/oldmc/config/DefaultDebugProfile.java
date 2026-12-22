@@ -11,7 +11,7 @@ import java.util.Map;
 
 public final class DefaultDebugProfile {
     private static Map<?, DebugScreenEntryStatus> selected(Map<?, DebugScreenEntryStatus> vanilla) {
-        if (!OldMCOptions.DEBUG.enabled()) return vanilla;
+        if (OldMCOptions.debugLayout() != DebugLayout.MC_1_21_8) return vanilla;
 
         var defaults = new HashMap<Object, DebugScreenEntryStatus>(vanilla);
         var overlayOnly = vanilla.get(DebugScreenEntries.GAME_VERSION);

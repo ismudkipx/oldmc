@@ -5,12 +5,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import me.mudkipx.oldmc.config.DebugLayout;
 import me.mudkipx.oldmc.config.OldMCOptions;
 import me.mudkipx.oldmc.debug.ClassicDebugLayout;
 import me.mudkipx.oldmc.debug.DebugEntryLines;
 import me.mudkipx.oldmc.debug.DebugEntryLookup;
 import me.mudkipx.oldmc.debug.DebugItem;
 import me.mudkipx.oldmc.debug.F3CompatibilityWarning;
+import me.mudkipx.oldmc.debug.GroupedDebugLayout;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.debug.DebugColumn;
 import net.minecraft.client.gui.components.debug.DebugGroup;
@@ -51,27 +53,31 @@ abstract class DebugScreenOverlayMixin {
     private void oldmc$collectEntry(DebugScreenEntry entry, DebugScreenDisplayer displayer, Level level,
             LevelChunk clientChunk, LevelChunk serverChunk, Operation<Void> original,
             @Share("layout") LocalRef<ClassicDebugLayout> frame,
+            @Share("grouped") LocalRef<GroupedDebugLayout> grouped,
             @Share("sodium") LocalRef<DebugEntryLines> sodium,
             @Local Map<DebugGroup, DebugGroupContents> groups,
             @Local(ordinal = 0) DebugGroupContents left, @Local(ordinal = 1) DebugGroupContents right) {
-        DebugItem item = OldMCOptions.DEBUG.enabled() ? DebugEntryLookup.get(entry) : null;
-        if (item != null) {
-            if (frame.get() == null) {
-                frame.set(new ClassicDebugLayout());
-            }
-            if (item == DebugItem.SODIUM_RENDERER) {
-                // Sodium uses displayer identity to avoid repeating its full and reduced entries.
-                if (sodium.get() == null) {
-                    var target = OldMCOptions.SODIUM_F3_RIGHT.enabled() ? frame.get().collect(item)
-                            : groups.computeIfAbsent(OLDMC_SODIUM_GROUP, DebugGroupContents::new).lines();
-                    sodium.set(new DebugEntryLines(item, target, displayer));
-                }
-                original.call(entry, sodium.get(), level, clientChunk, serverChunk);
-                return;
-            }
+        var mode = OldMCOptions.debugLayout();
+        DebugItem item = mode == DebugLayout.OFF ? null : DebugEntryLookup.get(entry);
+        if (item == null || (mode == DebugLayout.MC_26_3 && (item == DebugItem.FPS || item == DebugItem.GAME_VERSION))) {
+            original.call(entry, displayer, level, clientChunk, serverChunk);
+            return;
+        }
+        // Sodium uses displayer identity to avoid repeating its full and reduced entries.
+        if (item == DebugItem.SODIUM_RENDERER && sodium.get() != null) {
+            original.call(entry, sodium.get(), level, clientChunk, serverChunk);
+            return;
+        }
+        List<String> lines;
+        if (mode == DebugLayout.MC_26_3) {
+            if (grouped.get() == null) grouped.set(new GroupedDebugLayout());
+            lines = grouped.get().collect(item);
+        } else {
+            if (frame.get() == null) frame.set(new ClassicDebugLayout());
             // Restore classic labels even when vanilla chooses the column.
-            List<String> lines;
-            if ((item == DebugItem.IRIS_INFO || item == DebugItem.IRIS_DEBUG) && !OldMCOptions.IRIS_F3_RIGHT.enabled()) {
+            if (item == DebugItem.SODIUM_RENDERER && !OldMCOptions.SODIUM_F3_RIGHT.enabled()) {
+                lines = groups.computeIfAbsent(OLDMC_SODIUM_GROUP, DebugGroupContents::new).lines();
+            } else if ((item == DebugItem.IRIS_INFO || item == DebugItem.IRIS_DEBUG) && !OldMCOptions.IRIS_F3_RIGHT.enabled()) {
                 lines = groups.computeIfAbsent(OLDMC_IRIS_GROUP, DebugGroupContents::new).lines();
             } else if (item == DebugItem.IMMEDIATELY_FAST && !OldMCOptions.IMMEDIATELY_FAST_F3_RIGHT.enabled()) {
                 lines = groups.computeIfAbsent(OLDMC_IMMEDIATELY_FAST_GROUP, DebugGroupContents::new).lines();
@@ -91,9 +97,10 @@ abstract class DebugScreenOverlayMixin {
                 oldmc$takeLines(second, secondStart, lines);
                 return;
             }
-            displayer = new DebugEntryLines(item, lines, displayer);
         }
-        original.call(entry, displayer, level, clientChunk, serverChunk);
+        var output = new DebugEntryLines(item, lines, displayer);
+        if (item == DebugItem.SODIUM_RENDERER) sodium.set(output);
+        original.call(entry, output, level, clientChunk, serverChunk);
     }
 
     @Unique
@@ -108,8 +115,16 @@ abstract class DebugScreenOverlayMixin {
     @Inject(method = RenderTargets.DEBUG_RENDER, at = @At(value = "INVOKE", ordinal = 0,
             target = "Lnet/minecraft/client/gui/components/debug/DebugColumn;newFrame()V"))
     private void oldmc$positionColumns(CallbackInfo ci, @Share("layout") LocalRef<ClassicDebugLayout> frame,
+            @Share("grouped") LocalRef<GroupedDebugLayout> grouped,
             @Local(ordinal = 0) DebugGroupContents left, @Local(ordinal = 1) DebugGroupContents right,
             @Local Map<DebugGroup, DebugGroupContents> groups) {
+        if (OldMCOptions.debugLayout() == DebugLayout.MC_26_3) {
+            var help = groups.get(DebugGroups.HELP);
+            var layout = grouped.get() == null ? new GroupedDebugLayout() : grouped.get();
+            layout.arrange(left.lines(), right.lines(), help == null ? List.of() : help.lines());
+            if (help != null) help.lines().clear();
+            return;
+        }
         if (frame.get() == null) return;
         var help = groups.get(DebugGroups.HELP);
         if (help != null && !help.lines().isEmpty()) {

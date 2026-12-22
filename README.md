@@ -8,7 +8,7 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 
 - **Dirt background** - Restores the dirt background from Minecraft 1.20.4 and earlier, replacing the transparent background used since 1.20.5.
 - **Restore map textures (26.3+)** - Restores map item icons and map markers that changed in Minecraft 26.3.
-- **Classic F3 layout** - Restores the F3 layout from earlier versions in Minecraft 1.21.9 and later.
+- **Classic F3 layout** - Restores the F3 layout from 1.21.8 and earlier. In Minecraft 26.4 and later, you can also choose the layout from 26.3.
 - **World loading percentage** - Restores the world loading screen from before Minecraft 1.21.9 by removing the progress bar and bringing back the percentage.
 - **Classic loading grid size** - Restores the 29×29 chunk grid used before Minecraft 1.21.9.
 - **Hide falling leaves** - Choose whether to hide all falling leaves, only those added in 1.21.5, only those from before 1.21.5, or none.
@@ -19,6 +19,7 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 - **Hide cactus flowers** - Hides cactus flowers added in 1.21.5.
 - **Restore baby mob appearances (26.1+)** - Restores the look of baby mobs from before 26.1.
 - **Restore baby mob sounds (26.1+)** - Restores the sounds baby mobs made before 26.1.
+- **Restore adult cat sounds (26.1+)** - Restores the sounds adult cats made before 26.1.
 - **Restore biome mob appearances** - Gives warm and cold cows, pigs, and chickens their default temperate appearance.
 - **Restore biome mob sounds** - Replaces the six wolf sound variants introduced in 1.21.5 with classic wolf sounds. In 26.1 and later, also restores classic cow, pig, and chicken sounds.
 - **Restore bat appearance** - Restores the bat’s appearance and animations from before Minecraft 1.20.3.

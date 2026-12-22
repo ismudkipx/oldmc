@@ -28,6 +28,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     IMMEDIATELY_FAST_F3_RIGHT("immediatelyFastF3Right"), IMMEDIATELY_FAST_F3_VERSION("immediatelyFastF3Version"),
     IRIS_F3_RIGHT("irisF3Right"), IRIS_F3_VERSION("irisF3Version"),
     CLASSIC_BABY_MOBS("classicBabyMobs"), CLASSIC_BABY_SOUNDS("classicBabySounds"),
+    CLASSIC_ADULT_CAT_SOUNDS("classicAdultCatSounds"),
     CLASSIC_BIOME_MOBS("classicBiomeMobs"), CLASSIC_BIOME_SOUNDS("classicBiomeSounds"),
     CLASSIC_BAT("classicBat"), CLASSIC_CREATE_WORLD("classicCreateWorld"),
     TITLE_SIDE_BUTTONS("titleSideButtons"), PAUSE_MENU_TEXT("pauseMenuText"), REMOVE_FEEDBACK("removeFeedback"),
@@ -36,6 +37,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     private static final Logger LOGGER = LoggerFactory.getLogger("OldMC");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("oldmc.json");
+    private static DebugLayout debugLayout = DebugLayout.DEFAULT;
     private static VersionFormat versionFormat = VersionFormat.DEFAULT;
     private static FallingLeafMode fallingLeafMode = FallingLeafMode.DEFAULT;
     private static FlowerBedMode flowerBedMode = FlowerBedMode.DEFAULT;
@@ -47,7 +49,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     private static final boolean HAS_YEAR_VERSION;
     public static final boolean IS_26_2_OR_LATER;
     static final boolean IS_26_3_OR_LATER;
-    private static final boolean IS_26_4_OR_LATER;
+    static final boolean IS_26_4_OR_LATER;
     static {
         var version = FabricLoader.getInstance().getModContainer("minecraft").orElseThrow().getMetadata().getVersion();
         HAS_YEAR_VERSION = version.getFriendlyString().startsWith("26.");
@@ -100,6 +102,18 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         }
     }
 
+    public static DebugLayout debugLayout() {
+        if (IS_26_4_OR_LATER) return debugLayout;
+        return DEBUG.enabled() ? DebugLayout.MC_1_21_8 : DebugLayout.OFF;
+    }
+
+    static void setDebugLayout(DebugLayout value) {
+        if (debugLayout != value) {
+            debugLayout = value;
+            dirty = true;
+        }
+    }
+
     public static VersionFormat versionFormat() {
         return versionFormat;
     }
@@ -147,10 +161,11 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     @Override
     public boolean available() {
         return switch (this) {
+            case DEBUG -> !IS_26_4_OR_LATER;
             case CLASSIC_MAP_TEXTURES -> IS_26_3_OR_LATER;
             case REMOVE_OTHER_PLAYERS -> IS_26_4_OR_LATER;
             case SODIUM_F3_RIGHT -> HAS_SODIUM;
-            case VERSION, CLASSIC_BABY_MOBS, CLASSIC_BABY_SOUNDS -> HAS_YEAR_VERSION;
+            case VERSION, CLASSIC_BABY_MOBS, CLASSIC_BABY_SOUNDS, CLASSIC_ADULT_CAT_SOUNDS -> HAS_YEAR_VERSION;
             case SODIUM_F3_VERSION -> HAS_SODIUM && HAS_YEAR_VERSION;
             case IMMEDIATELY_FAST_F3_RIGHT -> HAS_IMMEDIATELY_FAST;
             case IRIS_F3_RIGHT -> HAS_IRIS;
@@ -197,6 +212,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
             return;
         }
         for (var option : values()) option.enabled = option.defaultValue;
+        debugLayout = DebugLayout.DEFAULT;
         friendPlacement = FriendButtonPlacement.DEFAULT;
         titleFriendPlacement = TitleFriendPlacement.DEFAULT;
         versionFormat = VersionFormat.DEFAULT;
@@ -208,6 +224,15 @@ public enum OldMCOptions implements OptionCatalog.Setting {
 
     private static void applyConfig(JsonObject data) {
         migrateGroundCover(data);
+        if (IS_26_4_OR_LATER) {
+            if (!data.has("debugLayout") && data.has(DEBUG.key)) {
+                boolean classic = readBoolean(data, DEBUG.key, DEBUG.defaultValue);
+                data.addProperty("debugLayout", (classic ? DebugLayout.MC_1_21_8 : DebugLayout.OFF).key);
+                data.remove(DEBUG.key);
+                dirty = true;
+            }
+            debugLayout = readChoice(data, "debugLayout", DebugLayout.DEFAULT.key, DebugLayout::fromKey);
+        }
         flowerBedMode = readChoice(data, "hideFlowerBeds", FlowerBedMode.DEFAULT.key(), FlowerBedMode::fromKey);
         fallingLeafMode = readFallingLeafMode(data);
         friendPlacement = readChoice(data, "friendButtonPlacement",
@@ -221,6 +246,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
             versionFormat = major ? VersionFormat.MAJOR : VersionFormat.YEAR;
         }
         for (var option : values()) {
+            if (option == DEBUG && IS_26_4_OR_LATER) continue;
             option.enabled = readBoolean(data, option.key, option.defaultValue);
         }
     }
@@ -297,7 +323,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     }
 
     static synchronized void applyChanges(Runnable edits) {
-        boolean debugBefore = DEBUG.enabled();
+        boolean classicProfileBefore = debugLayout() == DebugLayout.MC_1_21_8;
         boolean versionBefore = VERSION.enabled();
         boolean mapsBefore = CLASSIC_MAP_TEXTURES.enabled();
         boolean litterBefore = HIDE_LEAF_LITTER.enabled();
@@ -319,7 +345,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         if (groundCoverChanged && client.level != null) {
             client.execute(() -> ClientCompat.refreshTerrain(client));
         }
-        if (debugBefore != DEBUG.enabled()) {
+        if (classicProfileBefore != (debugLayout() == DebugLayout.MC_1_21_8)) {
             ((LayoutDebugProfile) client.debugEntries).oldmc$onLayoutChanged();
         }
         if (versionBefore != VERSION.enabled() || (formatBefore != versionFormat && versionBefore)) client.updateTitle();
@@ -333,7 +359,11 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         data.addProperty("versionFormat", versionFormat.key);
         data.addProperty("hideFallingLeaves", fallingLeafMode.key());
         data.addProperty("hideFlowerBeds", flowerBedMode.key());
-        for (var option : values()) data.addProperty(option.key, option.enabled);
+        if (IS_26_4_OR_LATER) data.addProperty("debugLayout", debugLayout.key);
+        for (var option : values()) {
+            if (option == DEBUG && IS_26_4_OR_LATER) continue;
+            data.addProperty(option.key, option.enabled);
+        }
         save(data);
     }
 
