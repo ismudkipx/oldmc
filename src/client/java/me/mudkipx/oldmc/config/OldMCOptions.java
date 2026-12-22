@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import me.mudkipx.oldmc.render.ClassicTitleResources;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.SemanticVersion;
 import net.fabricmc.loader.api.Version;
@@ -31,6 +32,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     CLASSIC_ADULT_CAT_SOUNDS("classicAdultCatSounds"),
     CLASSIC_BIOME_MOBS("classicBiomeMobs"), CLASSIC_BIOME_SOUNDS("classicBiomeSounds"),
     CLASSIC_BAT("classicBat"), CLASSIC_CREATE_WORLD("classicCreateWorld"),
+    CLASSIC_LOGO("classicLogo"), CLASSIC_PANORAMA("classicPanorama"),
     TITLE_SIDE_BUTTONS("titleSideButtons"), PAUSE_MENU_TEXT("pauseMenuText"), REMOVE_FEEDBACK("removeFeedback"),
     REMOVE_OTHER_PLAYERS("removeOtherPlayers", false), REMOVE_PLAYER_REPORTING("removePlayerReporting"), VERSION("version");
 
@@ -162,6 +164,8 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     public boolean available() {
         return switch (this) {
             case DEBUG -> !IS_26_4_OR_LATER;
+            case CLASSIC_LOGO -> ClassicTitleResources.HAS_LOGO;
+            case CLASSIC_PANORAMA -> ClassicTitleResources.PANORAMA.isPresent();
             case CLASSIC_MAP_TEXTURES -> IS_26_3_OR_LATER;
             case REMOVE_OTHER_PLAYERS -> IS_26_4_OR_LATER;
             case SODIUM_F3_RIGHT -> HAS_SODIUM;
@@ -326,6 +330,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         boolean classicProfileBefore = debugLayout() == DebugLayout.MC_1_21_8;
         boolean versionBefore = VERSION.enabled();
         boolean mapsBefore = CLASSIC_MAP_TEXTURES.enabled();
+        boolean panoramaBefore = CLASSIC_PANORAMA.enabled();
         boolean litterBefore = HIDE_LEAF_LITTER.enabled();
         boolean bushesBefore = HIDE_BUSHES.enabled();
         boolean dryGrassBefore = HIDE_DRY_GRASS.enabled();
@@ -336,7 +341,8 @@ public enum OldMCOptions implements OptionCatalog.Setting {
         if (!dirty) return;
         saveIfDirty();
         var client = Minecraft.getInstance();
-        if (CLASSIC_MAP_TEXTURES.available() && mapsBefore != CLASSIC_MAP_TEXTURES.enabled()) {
+        if (panoramaBefore != CLASSIC_PANORAMA.enabled()
+                || (CLASSIC_MAP_TEXTURES.available() && mapsBefore != CLASSIC_MAP_TEXTURES.enabled())) {
             client.execute(client::reloadResourcePacks);
         }
         boolean groundCoverChanged = flowersBefore != flowerBedMode || litterBefore != HIDE_LEAF_LITTER.enabled()

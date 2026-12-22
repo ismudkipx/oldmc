@@ -1,0 +1,49 @@
+{
+  "targets": {
+    "oldmc:swap": {"width": 256, "height": 256, "persistent": true}
+  },
+  "passes": [
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_blur",
+      "inputs": [{"sampler_name": "In", "target": "minecraft:entity_outline"}],
+      "output": "oldmc:swap"
+    },
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_blur",
+      "inputs": [{"sampler_name": "In", "target": "oldmc:swap"}],
+      "output": "minecraft:entity_outline"
+    },
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_blur",
+      "inputs": [{"sampler_name": "In", "target": "minecraft:entity_outline"}],
+      "output": "oldmc:swap"
+    },
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_blur",
+      "inputs": [{"sampler_name": "In", "target": "oldmc:swap"}],
+      "output": "minecraft:entity_outline"
+    },
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_blur",
+      "inputs": [{"sampler_name": "In", "target": "minecraft:entity_outline"}],
+      "output": "oldmc:swap"
+    },
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_blur",
+      "inputs": [{"sampler_name": "In", "target": "oldmc:swap"}],
+      "output": "minecraft:entity_outline"
+    },
+    {
+      "vertex_shader": "oldmc:post/panorama",
+      "fragment_shader": "oldmc:post/panorama_display",
+      "inputs": [{"sampler_name": "In", "target": "minecraft:entity_outline", "bilinear": true}],
+      "output": "minecraft:main"
+    }
+  ]
+}

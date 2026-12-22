@@ -71,7 +71,8 @@ final class OptionCatalog {
                     HIDE_BUSHES, HIDE_DRY_GRASS, HIDE_CACTUS_FLOWERS),
             new Section("mobs", CLASSIC_BABY_MOBS, CLASSIC_BABY_SOUNDS, CLASSIC_ADULT_CAT_SOUNDS,
                     CLASSIC_BIOME_MOBS, CLASSIC_BIOME_SOUNDS, CLASSIC_BAT),
-            new Section("menus", CLASSIC_CREATE_WORLD, TITLE_SIDE_BUTTONS, TITLE_FRIEND,
+            new Section("menus", CLASSIC_CREATE_WORLD, CLASSIC_LOGO, CLASSIC_PANORAMA,
+                    TITLE_SIDE_BUTTONS, TITLE_FRIEND,
                     PAUSE_MENU_TEXT, PAUSE_FRIEND, REMOVE_FEEDBACK, REMOVE_OTHER_PLAYERS, REMOVE_PLAYER_REPORTING)
     ).stream().filter(section -> !section.settings().isEmpty()).toList();
 
