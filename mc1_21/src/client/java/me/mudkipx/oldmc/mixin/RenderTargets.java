@@ -1,6 +1,7 @@
 package me.mudkipx.oldmc.mixin;
 
 final class RenderTargets {
+    static final String NEXT_STRATUM = "Lnet/minecraft/client/gui/GuiGraphics;nextStratum()V";
     static final String SCREEN_RENDER = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V";
     static final String CENTERED_TEXT = "Lnet/minecraft/client/gui/GuiGraphics;drawCenteredString"
         + "(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V";

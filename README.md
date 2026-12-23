@@ -24,9 +24,13 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 - **Restore biome mob sounds** - Replaces the six wolf sound variants introduced in 1.21.5 with classic wolf sounds. In 26.1 and later, also restores classic cow, pig, and chicken sounds.
 - **Restore bat appearance** - Restores the bat’s appearance and animations from before Minecraft 1.20.3.
 - **Classic world creation screen** - Restores the Create New World screen from Minecraft 1.19.3 and earlier.
+- **Restore classic Mojang loading screen** - Restores the white background and original Mojang logo from before 1.16.
+- **Hide the Mojang loading screen progress bar** - Hides the classic red progress bar by default. Requires “Restore classic Mojang loading screen”.
+- **Remove the resource pack loading screen** - Keeps the current screen visible while resource packs reload. The startup screen is unchanged.
 - **Restore classic Minecraft logo** - Restores the Minecraft logo and Java Edition lettering from before 1.20.
 - **Restore classic title screen panorama** - Restores the pre-1.13 panorama, including its camera movement, blur and gradients.
 - **Classic title screen button layout** - Restores the title screen button layout from earlier versions in Minecraft 26.2 and later.
+- **Hide the Accessibility Settings button on the title screen** - Hides the shortcut while keeping Accessibility Settings available under Options. Disabled by default.
 - **Text-only pause menu buttons** - Restores the pause menu button layout from earlier versions in Minecraft 26.2 and later.
 - **Pause menu Friends button position** - Choose where the Friends button appears on the pause menu, or hide it.
 - **Title screen Friends button position** - Choose where the Friends button appears on the title screen, or hide it. Requires “Classic title screen button layout”.
@@ -52,7 +56,7 @@ OldMC is a client-side Fabric mod that aims to bring the classic Minecraft exper
 
 ## Classic title screen resources
 
-Both options use textures bundled with OldMC. They never open other Minecraft installations or download files. Player resource packs take priority.
+The Mojang loading screen uses the 512×512 `mojang.png` in `src/client/resources/assets/oldmc/textures/gui/title/`. The title screen logo and panorama use textures bundled with OldMC. They never open other Minecraft installations or download files. Player resource packs take priority.
 
 When building from source, the logo uses `minecraft.png` (256×256) and `edition.png` (128×16) under `src/client/resources/assets/oldmc/textures/gui/title/`. The panorama uses six 256×256 faces named `panorama_0.png` through `panorama_5.png` under `src/client/resources/oldmc_classic_panorama/assets/minecraft/textures/gui/title/background/`. Keep the panorama shaders in `src/client/resources/oldmc_classic_panorama/assets/minecraft/shaders/core/` and the post-processing files in `src/client/resources/oldmc_classic_panorama/assets/oldmc/`. A build missing either set hides only the corresponding option.
 

@@ -99,6 +99,12 @@
   "oldmc.option.removePlayerReporting.otherPlayers.tooltip": "Remove the “Report” button from “Other Players”.",
   "oldmc.option.removeOtherPlayers": "Remove “Other Players”",
   "oldmc.option.removeOtherPlayers.tooltip": "Remove the “Other Players” button from the pause menu.",
+  "oldmc.option.classicMojangScreen": "Restore classic Mojang loading screen",
+  "oldmc.option.classicMojangScreen.tooltip": "Restore the Mojang loading screen from before 1.16.",
+  "oldmc.option.hideMojangProgressBar": "Hide the Mojang loading screen progress bar",
+  "oldmc.option.hideMojangProgressBar.tooltip": "Hide the progress bar on the Mojang loading screen.\nRequires “Restore classic Mojang loading screen”.",
+  "oldmc.option.removePackLoadingScreen": "Remove the resource pack loading screen",
+  "oldmc.option.removePackLoadingScreen.tooltip": "Remove the Mojang loading screen when loading resource packs.",
   "oldmc.option.classicLogo": "Restore classic Minecraft logo",
   "oldmc.option.classicLogo.tooltip": "Restore the Minecraft logo from before 1.20.",
   "oldmc.option.classicPanorama": "Restore classic title screen panorama",
@@ -107,6 +113,8 @@
   "oldmc.option.titleSideButtons.tooltip": "Place Language to the left of Options and Accessibility to the right of Quit Game, as in 26.1 and earlier versions.",
   "oldmc.option.titleFriendButtonPlacement": "Title screen Friends button position",
   "oldmc.option.titleFriendButtonPlacement.tooltip": "Choose where the Friends button appears on the title screen, or hide it.\nRequires “Classic title screen button layout”.",
+  "oldmc.option.hideTitleAccessibility": "Hide the Accessibility Settings button on the title screen",
+  "oldmc.option.hideTitleAccessibility.tooltip": "Hide the Accessibility Settings button on the title screen. Accessibility Settings remain available under Options.",
   "oldmc.placement.icon_left": "Icon left of Realms",
   "oldmc.placement.icon_right": "Icon right of Realms"
 }

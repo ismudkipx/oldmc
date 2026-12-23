@@ -2,6 +2,7 @@ package me.mudkipx.oldmc.config;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 
 public final class ClientCompat {
@@ -17,6 +18,10 @@ public final class ClientCompat {
 
     public static void openSettings(Screen settings) {
         Minecraft.getInstance().gui.setScreen(settings);
+    }
+
+    public static void dismissReload(Minecraft client, LoadingOverlay reload) {
+        if (client.gui.overlay() == reload) client.gui.setOverlay(null);
     }
 
     static void refreshTerrain(Minecraft client) {

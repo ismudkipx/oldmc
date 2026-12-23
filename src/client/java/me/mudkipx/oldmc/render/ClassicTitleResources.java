@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 public final class ClassicTitleResources {
     private static final ModContainer MOD = FabricLoader.getInstance().getModContainer("oldmc").orElseThrow();
     static final String TITLE = "textures/gui/title/";
+    static final String MOJANG = TITLE + "mojang.png";
+    public static final boolean HAS_MOJANG = MOD.findPath("assets/oldmc/" + MOJANG).filter(Files::isRegularFile).isPresent();
     static final List<String> LOGOS = List.of(TITLE + "minecraft.png", TITLE + "edition.png");
     private static final List<String> FACES = IntStream.range(0, 6)
             .mapToObj(i -> TITLE + "background/panorama_" + i + ".png").toList();

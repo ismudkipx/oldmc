@@ -8,6 +8,7 @@ import net.minecraft.server.packs.PackType;
 import java.util.List;
 
 public final class ClassicTitlePack {
+    public static final Identifier MOJANG = Identifier.fromNamespaceAndPath("oldmc", ClassicTitleResources.MOJANG);
     public static final Identifier LOGO = Identifier.fromNamespaceAndPath("oldmc", ClassicTitleResources.TITLE + "minecraft.png");
     public static final Identifier EDITION = Identifier.fromNamespaceAndPath("oldmc", ClassicTitleResources.TITLE + "edition.png");
     public static final Identifier PANORAMA_EFFECT = Identifier.fromNamespaceAndPath("oldmc", "classic_panorama");

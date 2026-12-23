@@ -8,6 +8,7 @@ import net.minecraft.server.packs.PackType;
 import java.util.List;
 
 public final class ClassicTitlePack {
+    public static final ResourceLocation MOJANG = ResourceLocation.fromNamespaceAndPath("oldmc", ClassicTitleResources.MOJANG);
     public static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath("oldmc", ClassicTitleResources.TITLE + "minecraft.png");
     public static final ResourceLocation EDITION = ResourceLocation.fromNamespaceAndPath("oldmc", ClassicTitleResources.TITLE + "edition.png");
     public static final ResourceLocation PANORAMA_EFFECT = ResourceLocation.fromNamespaceAndPath("oldmc", "classic_panorama");

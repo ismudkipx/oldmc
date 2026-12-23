@@ -32,8 +32,10 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     CLASSIC_ADULT_CAT_SOUNDS("classicAdultCatSounds"),
     CLASSIC_BIOME_MOBS("classicBiomeMobs"), CLASSIC_BIOME_SOUNDS("classicBiomeSounds"),
     CLASSIC_BAT("classicBat"), CLASSIC_CREATE_WORLD("classicCreateWorld"),
-    CLASSIC_LOGO("classicLogo"), CLASSIC_PANORAMA("classicPanorama"),
-    TITLE_SIDE_BUTTONS("titleSideButtons"), PAUSE_MENU_TEXT("pauseMenuText"), REMOVE_FEEDBACK("removeFeedback"),
+    CLASSIC_MOJANG_SCREEN("classicMojangScreen"), HIDE_MOJANG_PROGRESS_BAR("hideMojangProgressBar"),
+    REMOVE_PACK_LOADING_SCREEN("removePackLoadingScreen"), CLASSIC_LOGO("classicLogo"), CLASSIC_PANORAMA("classicPanorama"),
+    TITLE_SIDE_BUTTONS("titleSideButtons"), HIDE_TITLE_ACCESSIBILITY("hideTitleAccessibility", false),
+    PAUSE_MENU_TEXT("pauseMenuText"), REMOVE_FEEDBACK("removeFeedback"),
     REMOVE_OTHER_PLAYERS("removeOtherPlayers", false), REMOVE_PLAYER_REPORTING("removePlayerReporting"), VERSION("version");
 
     private static final Logger LOGGER = LoggerFactory.getLogger("OldMC");
@@ -164,6 +166,7 @@ public enum OldMCOptions implements OptionCatalog.Setting {
     public boolean available() {
         return switch (this) {
             case DEBUG -> !IS_26_4_OR_LATER;
+            case CLASSIC_MOJANG_SCREEN, HIDE_MOJANG_PROGRESS_BAR -> ClassicTitleResources.HAS_MOJANG;
             case CLASSIC_LOGO -> ClassicTitleResources.HAS_LOGO;
             case CLASSIC_PANORAMA -> ClassicTitleResources.PANORAMA.isPresent();
             case CLASSIC_MAP_TEXTURES -> IS_26_3_OR_LATER;

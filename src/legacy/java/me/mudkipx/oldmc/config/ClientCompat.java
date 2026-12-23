@@ -3,6 +3,8 @@ package me.mudkipx.oldmc.config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.LoadingOverlay;
+import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.gui.screens.Screen;
 
 public final class ClientCompat {
@@ -28,6 +30,22 @@ public final class ClientCompat {
             Gui.class.getMethod("setScreen", Screen.class).invoke(client.gui, settings);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not open OldMC settings", e);
+        }
+    }
+
+    public static void dismissReload(Minecraft client, LoadingOverlay reload) {
+        if (!OldMCOptions.IS_26_2_OR_LATER) {
+            if (client.getOverlay() == reload) client.setOverlay(null);
+            return;
+        }
+
+        // 26.2 moved overlay access to Gui. Recovery may already have installed a new overlay.
+        try {
+            if (Gui.class.getMethod("overlay").invoke(client.gui) == reload) {
+                Gui.class.getMethod("setOverlay", Overlay.class).invoke(client.gui, (Object) null);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not dismiss the resource reload overlay", e);
         }
     }
 
